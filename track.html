@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Track Request</title>
+</head>
+
+<body style="text-align:center; font-family:Arial;">
+
+<h2>Track Your Request</h2>
+
+<input type="text" id="trackID" placeholder="Enter Tracking ID">
+<button onclick="track()">Track</button>
+
+<p id="result"></p>
+
+<script>
+function track() {
+    let id = document.getElementById("trackID").value;
+    let data = JSON.parse(localStorage.getItem("requests")) || [];
+
+    let found = data.find(r => r.trackingID === id);
+
+    if(found) {
+        document.getElementById("result").innerHTML =
+            "Name: " + found.name + "<br>" +
+            "Service: " + found.service + "<br>" +
+            "Status: <b>" + found.status + "</b>";
+    } else {
+        document.getElementById("result").innerHTML =
+            "No request found with this ID!";
+    }
+}
+</script>
+
+</body>
+</html>

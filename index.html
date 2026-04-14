@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Citizen Service Request</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #e9f0ff, #f5f7fb);
+            margin: 0;
+        }
+
+        .container {
+            width: 420px;
+            margin: 50px auto;
+            background: rgb(10, 1, 1);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: #1f3c88;
+        }
+
+        input, select {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        input:focus, select:focus {
+            border-color: #1f3c88;
+            outline: none;
+        }
+
+        button {
+            width: 95%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #1f3c88;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #162b5f;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        .msg, .result {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        hr {
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<script>
+// 🔐 PROTECT USER PAGE
+let role = localStorage.getItem("role");
+
+if(role !== "user") {
+    window.location.href = "login.html";
+}
+</script>
+
+<div class="container">
+
+    <h2>Citizen Service Request</h2>
+
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="text" id="nid" placeholder="National ID">
+
+    <select id="service">
+        <option value="">Select Service</option>
+        <option>National ID</option>
+        <option>Driving License</option>
+        <option>Passport</option>
+    </select>
+
+    <button class="btn-primary" onclick="submitRequest()">Submit Request</button>
+
+    <p id="msg" class="msg"></p>
+
+    <hr>
+
+    <h3>Track Request</h3>
+
+    <input type="text" id="trackID" placeholder="Enter Tracking ID">
+    <button class="btn-success" onclick="trackRequest()">Track</button>
+
+    <p id="trackResult" class="result"></p>
+
+</div>
+
+<script>
+
+// SUBMIT REQUEST
+function submitRequest() {
+
+    let name = document.getElementById("name").value;
+    let nid = document.getElementById("nid").value;
+    let service = document.getElementById("service").value;
+
+    if(!name || !nid || !service) {
+        document.getElementById("msg").innerText = "Please fill all fields!";
+        return;
+    }
+
+    let trackingID = "CSR-" + Math.floor(Math.random() * 1000000);
+
+    let request = {
+        name,
+        nid,
+        service,
+        trackingID,
+        status: "Pending"
+    };
+
+    let data = JSON.parse(localStorage.getItem("requests")) || [];
+    data.push(request);
+
+    localStorage.setItem("requests", JSON.stringify(data));
+
+    document.getElementById("msg").innerHTML =
+        "Request submitted! Tracking ID: <b>" + trackingID + "</b>";
+}
+
+// TRACK REQUEST
+function trackRequest() {
+
+    let id = document.getElementById("trackID").value;
+    let data = JSON.parse(localStorage.getItem("requests")) || [];
+
+    let found = data.find(r => r.trackingID === id);
+
+    if(found) {
+        document.getElementById("trackResult").innerHTML =
+            "Service: " + found.service + "<br>" +
+            "Status: <b>" + found.status + "</b>";
+    } else {
+        document.getElementById("trackResult").innerText =
+            "No request found!";
+    }
+}
+
+</script>
+
+</body>
+</html>

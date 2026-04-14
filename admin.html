@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fb;
+            margin: 0;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1f3c88;
+            margin-top: 20px;
+        }
+
+        .container {
+            width: 95%;
+            margin: auto;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #1f3c88;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f2f6ff;
+        }
+
+        button {
+            padding: 6px 10px;
+            margin: 2px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .approve {
+            background: #28a745;
+            color: white;
+        }
+
+        .reject {
+            background: #ff9800;
+            color: white;
+        }
+
+        .delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .approve:hover { background: #1e7e34; }
+        .reject:hover { background: #d98200; }
+        .delete:hover { background: #c0392b; }
+
+        .status {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<script>
+// 🔐 PROTECT ADMIN PAGE
+let role = localStorage.getItem("role");
+
+if(role !== "admin") {
+    window.location.href = "login.html";
+}
+</script>
+
+<h2>Admin Dashboard - Service Requests</h2>
+
+<div class="container">
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>NID</th>
+            <th>Service</th>
+            <th>Tracking ID</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody id="body"></tbody>
+</table>
+
+</div>
+
+<script>
+
+// LOAD DATA
+function loadData() {
+
+    let data = JSON.parse(localStorage.getItem("requests")) || [];
+    let body = document.getElementById("body");
+
+    body.innerHTML = "";
+
+    data.forEach((req, index) => {
+
+        let row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${req.name}</td>
+            <td>${req.nid}</td>
+            <td>${req.service}</td>
+            <td>${req.trackingID}</td>
+            <td class="status">${req.status}</td>
+        `;
+
+        let actionCell = document.createElement("td");
+
+        // APPROVE
+        let approve = document.createElement("button");
+        approve.innerText = "Approve";
+        approve.className = "approve";
+        approve.onclick = () => updateStatus(index, "Approved");
+
+        // REJECT
+        let reject = document.createElement("button");
+        reject.innerText = "Reject";
+        reject.className = "reject";
+        reject.onclick = () => updateStatus(index, "Rejected");
+
+        // DELETE
+        let del = document.createElement("button");
+        del.innerText = "Delete";
+        del.className = "delete";
+        del.onclick = () => deleteRequest(index);
+
+        actionCell.appendChild(approve);
+        actionCell.appendChild(reject);
+        actionCell.appendChild(del);
+
+        row.appendChild(actionCell);
+        body.appendChild(row);
+    });
+}
+
+// UPDATE STATUS
+function updateStatus(index, status) {
+
+    let data = JSON.parse(localStorage.getItem("requests")) || [];
+    data[index].status = status;
+
+    localStorage.setItem("requests", JSON.stringify(data));
+    loadData();
+}
+
+// DELETE REQUEST
+function deleteRequest(index) {
+
+    let data = JSON.parse(localStorage.getItem("requests")) || [];
+    data.splice(index, 1);
+
+    localStorage.setItem("requests", JSON.stringify(data));
+    loadData();
+}
+
+loadData();
+function showStats() {
+
+    let data = JSON.parse(localStorage.getItem("requests")) || [];
+
+    let pending = data.filter(r => r.status === "Pending").length;
+    let approved = data.filter(r => r.status === "Approved").length;
+    let rejected = data.filter(r => r.status === "Rejected").length;
+
+    console.log("Pending:", pending);
+    console.log("Approved:", approved);
+    console.log("Rejected:", rejected);
+}
+
+</script>
+
+</body>
+</html>
